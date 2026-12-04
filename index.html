@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>400 HORSEPOWER | NHL 27 Custom 5v5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ice:#e9f3fb; --bg:#07101c; --panel:#0f1d30; --panel2:#152840; --line:#24405f;
+    --red:#e3263b; --red2:#ff4b5f; --blue:#2f8cff; --blue2:#5aa8ff; --gold:#ffc83d;
+    --text:#eaf2fb; --muted:#8aa3bf;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
+    background-image:radial-gradient(ellipse at top,#16304f 0%,transparent 60%),
+      repeating-linear-gradient(90deg,transparent 0 49.8%,rgba(227,38,59,.06) 49.8% 50.2%,transparent 50.2% 100%);}
+  header{padding:28px 20px 10px;text-align:center}
+  .logo{font-family:"Bebas Neue",sans-serif;font-size:clamp(48px,10vw,96px);line-height:.9;letter-spacing:2px;
+    background:linear-gradient(180deg,#fff 0%,#cfe3f7 55%,#7fa6cc 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 40px rgba(47,140,255,.25)}
+  .logo span{color:var(--red);-webkit-text-fill-color:var(--red)}
+  .sub{color:var(--muted);font-weight:600;letter-spacing:3px;text-transform:uppercase;font-size:13px;margin-top:6px}
+  nav{display:flex;justify-content:center;gap:8px;margin:22px auto 0;flex-wrap:wrap;padding:0 12px}
+  nav button{font-family:"Bebas Neue";font-size:22px;letter-spacing:1.5px;background:var(--panel);color:var(--muted);
+    border:1px solid var(--line);padding:8px 26px;border-radius:999px;cursor:pointer;transition:.15s}
+  nav button.active,nav button:hover{color:#fff;border-color:var(--blue);background:var(--panel2)}
+  main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+  .tab{display:none}.tab.active{display:block}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:22px}
+  h2{font-family:"Bebas Neue";font-size:34px;letter-spacing:1.5px;margin-bottom:12px}
+  h3{font-family:"Bebas Neue";font-size:26px;letter-spacing:1px}
+  .btn{font-family:"Bebas Neue";font-size:20px;letter-spacing:1.2px;border:0;border-radius:10px;padding:10px 20px;cursor:pointer;color:#fff;background:var(--blue);transition:.15s}
+  .btn:hover{filter:brightness(1.15)}
+  .btn.red{background:var(--red)}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+  .btn.ghost:hover{color:#fff;border-color:var(--muted)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .muted{color:var(--muted)}
+  /* home */
+  .hero{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+  @media(max-width:800px){.hero{grid-template-columns:1fr}}
+  .countdown{display:flex;gap:10px;margin:14px 0}
+  .countdown div{background:#0a1626;border:1px solid var(--line);border-radius:12px;padding:10px 0;width:80px;text-align:center}
+  .countdown b{display:block;font-family:"Bebas Neue";font-size:44px;line-height:1}
+  .countdown small{color:var(--muted);font-size:11px;letter-spacing:2px;text-transform:uppercase}
+  .pill{display:inline-block;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:#0a1626;border:1px solid var(--line);color:var(--muted)}
+  .pill.live{background:var(--red);border-color:var(--red);color:#fff;animation:pulse 1.4s infinite}
+  @keyframes pulse{50%{opacity:.6}}
+  .roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
+  .roster div{background:#0a1626;border:1px solid var(--line);border-radius:10px;padding:10px;font-weight:600}
+  .roster div.cap{border-color:var(--gold);color:var(--gold)}
+  /* draft */
+  .board{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:16px;margin-top:16px}
+  @media(max-width:900px){.board{grid-template-columns:1fr}}
+  .team{border-radius:16px;padding:18px;border:2px solid var(--line);background:var(--panel);transition:.2s}
+  .team.t1{--c:var(--red)}.team.t2{--c:var(--blue)}
+  .team.onclock{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent),0 0 40px color-mix(in srgb,var(--c) 30%,transparent)}
+  .team .label{font-family:"Bebas Neue";color:var(--c);font-size:18px;letter-spacing:2px}
+  .team h3{font-size:32px}
+  .slot{margin-top:8px;padding:10px 12px;border-radius:10px;background:#0a1626;border:1px dashed var(--line);color:var(--muted);display:flex;justify-content:space-between;font-weight:600}
+  .slot.filled{border-style:solid;border-color:color-mix(in srgb,var(--c) 50%,var(--line));color:var(--text);animation:pop .35s}
+  .slot.capt{border-style:solid;border-color:var(--gold);color:var(--gold)}
+  .slot small{color:var(--muted);font-weight:400}
+  @keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+  .center{text-align:center}
+  .clock{font-family:"Bebas Neue";font-size:20px;letter-spacing:2px;color:var(--muted)}
+  .clock b{display:block;font-size:44px;color:#fff;letter-spacing:1px;line-height:1.1}
+  .pool{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+  .player{background:#0a1626;border:1px solid var(--line);border-radius:12px;padding:16px 10px;font-weight:800;font-size:17px;cursor:pointer;transition:.15s;color:var(--text)}
+  .player:hover:not(:disabled){border-color:var(--gold);transform:translateY(-2px)}
+  .player:disabled{opacity:.25;cursor:default;text-decoration:line-through}
+  .order{display:flex;gap:6px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .order span{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13px;background:#0a1626;border:1px solid var(--line);color:var(--muted)}
+  .order span.r{color:var(--red2)}.order span.b{color:var(--blue2)}
+  .order span.now{outline:2px solid var(--gold);color:#fff}
+  .order span.done{opacity:.35}
+  .setup{max-width:560px;margin:0 auto;text-align:center}
+  .setup .choices{display:flex;gap:10px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+  .coin{width:120px;height:120px;border-radius:50%;margin:16px auto;display:grid;place-items:center;font-family:"Bebas Neue";font-size:26px;
+    background:radial-gradient(circle at 35% 30%,#ffe28a,var(--gold) 50%,#b8860b);color:#3a2a00;border:4px solid #b8860b}
+  .coin.flip{animation:flip 1.2s ease-out}
+  @keyframes flip{0%{transform:rotateY(0)}100%{transform:rotateY(1800deg)}}
+  /* teams */
+  .final{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:stretch}
+  @media(max-width:800px){.final{grid-template-columns:1fr}.vs{padding:4px 0}}
+  .vs{font-family:"Bebas Neue";font-size:56px;align-self:center;color:var(--muted)}
+  .final .team{text-align:left}
+  .empty{text-align:center;padding:50px 20px}
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(3,8,15,.75);display:none;place-items:center;padding:16px;z-index:10}
+  .modal.open{display:grid}
+  .modal .card{width:100%;max-width:460px}
+  label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 6px;letter-spacing:.5px}
+  input,textarea{width:100%;background:#0a1626;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit}
+  input[type=datetime-local]{color-scheme:dark}
+  textarea{min-height:90px;resize:vertical;font-size:14px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--gold);color:#241a00;font-weight:800;padding:12px 20px;border-radius:12px;transition:.3s;z-index:20}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  /* profiles */
+  .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:16px}
+  .pcard{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;position:relative;display:flex;flex-direction:column}
+  .pcard.cap{border-color:color-mix(in srgb,var(--gold) 60%,var(--line))}
+  .pnum{position:absolute;top:10px;right:16px;font-family:"Bebas Neue";font-size:54px;line-height:1;color:rgba(255,255,255,.08)}
+  .pname{font-family:"Bebas Neue";font-size:30px;letter-spacing:1px}
+  .ppos{display:inline-block;font-family:"Bebas Neue";font-size:18px;letter-spacing:1.5px;padding:2px 10px;border-radius:6px;background:var(--blue);color:#fff;margin-right:6px}
+  .ppos.g{background:var(--red)}.ppos.none{background:#0a1626;color:var(--muted);border:1px solid var(--line)}
+  .pmeta{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.7}
+  .pmeta b{color:var(--text);font-weight:600}
+  .pbio{font-size:14px;margin-top:10px;color:#c7d6e6;flex:1}
+  .pcard .btn{margin-top:14px;font-size:17px;padding:8px 14px}
+  .pending{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--gold);text-transform:uppercase;margin-left:6px}
+  select{width:100%;background:#0a1626;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .player small{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
+  .slot .ptag{font-family:"Bebas Neue";letter-spacing:1px;color:var(--muted);margin-left:6px}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">400 <span>HORSEPOWER</span></div>
+  <div class="sub">NHL 27 · Custom 5v5 League</div>
+  <nav>
+    <button data-tab="home" class="active">Home</button>
+    <button data-tab="draft">Draft</button>
+    <button data-tab="teams">Teams</button>
+    <button data-tab="profiles">Players</button>
+  </nav>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="home" class="tab active">
+    <div class="hero">
+      <div class="card">
+        <span class="pill" id="statusPill">No draft scheduled</span>
+        <h2 style="margin-top:12px">Next Draft</h2>
+        <div id="schedText" class="muted">Nothing on the calendar yet. Hit the button below to set a date.</div>
+        <div class="countdown" id="countdown" hidden>
+          <div><b id="cdD">0</b><small>Days</small></div>
+          <div><b id="cdH">0</b><small>Hrs</small></div>
+          <div><b id="cdM">0</b><small>Min</small></div>
+          <div><b id="cdS">0</b><small>Sec</small></div>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn red" id="openSchedule">Schedule the Draft</button>
+          <button class="btn ghost" id="goDraft">Go to Draft Room</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Captains</h2>
+        <div class="roster">
+          <div class="cap">C · Jake</div>
+          <div class="cap">C · Damiano</div>
+        </div>
+        <h2 style="margin-top:18px">Player Pool</h2>
+        <div class="roster" id="homePool"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DRAFT -->
+  <section id="draft" class="tab">
+    <div class="card setup" id="setupView">
+      <h2>Draft Room</h2>
+      <p class="muted">Snake draft. 8 players, 4 picks each, so every team skates 5 with its captain. Pick who goes first or flip for it.</p>
+      <div class="coin" id="coin">?</div>
+      <div class="choices">
+        <button class="btn red" data-first="0">Jake picks first</button>
+        <button class="btn" data-first="1">Damiano picks first</button>
+      </div>
+      <button class="btn ghost" id="flipBtn">Flip a coin</button>
+    </div>
+
+    <div id="liveView" hidden>
+      <div class="board">
+        <div class="team t1" id="team0"></div>
+        <div class="card center">
+          <div class="clock" id="clock"></div>
+          <div class="order" id="order"></div>
+          <div class="pool" id="pool"></div>
+          <div class="row" style="justify-content:center;margin-top:16px">
+            <button class="btn ghost" id="undoBtn">Undo last pick</button>
+            <button class="btn ghost" id="resetBtn">Restart draft</button>
+          </div>
+        </div>
+        <div class="team t2" id="team1"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAMS -->
+  <section id="teams" class="tab">
+    <div id="teamsView"></div>
+  </section>
+  <section id="profiles" class="tab">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Player Profiles</h2>
+        <button class="btn red" id="editMine">Fill out my profile</button>
+      </div>
+      <p class="muted" style="margin-top:6px">Find your name, hit Edit, add your position and info, then submit it so it shows up for everybody.</p>
+    </div>
+    <div class="pgrid" id="pgrid"></div>
+  </section>
+</main>
+
+<!-- schedule modal -->
+<div class="modal" id="schedModal">
+  <div class="card">
+    <h2>Schedule the Draft</h2>
+    <label for="schedWhen">Date and time</label>
+    <input type="datetime-local" id="schedWhen">
+    <label for="schedNote">Note for the boys (optional)</label>
+    <input type="text" id="schedNote" placeholder="e.g. Discord at 8, games right after">
+    <div class="row" style="margin-top:18px">
+      <button class="btn red" id="saveSched">Save and get link</button>
+      <button class="btn ghost" id="closeSched">Cancel</button>
+    </div>
+    <div id="shareBox" hidden>
+      <label>Send this to the group chat</label>
+      <textarea id="shareText" readonly></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="copyShare">Copy message</button>
+        <button class="btn ghost" id="icsBtn">Add to calendar</button>
+        <button class="btn ghost" id="clearSched">Clear schedule</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- profile modal -->
+<div class="modal" id="profModal">
+  <div class="card" style="max-height:92vh;overflow:auto">
+    <h2>My Profile</h2>
+    <label for="pfName">Who are you?</label>
+    <select id="pfName"></select>
+    <div class="two">
+      <div><label for="pfPos">Main position</label>
+        <select id="pfPos"><option value="">Pick one</option><option>C</option><option>LW</option><option>RW</option><option>LD</option><option>RD</option><option>G</option></select></div>
+      <div><label for="pfAlt">Backup position</label>
+        <select id="pfAlt"><option value="">None</option><option>C</option><option>LW</option><option>RW</option><option>LD</option><option>RD</option><option>G</option></select></div>
+    </div>
+    <div class="two">
+      <div><label for="pfNum">Jersey #</label><input id="pfNum" type="number" min="0" max="99" placeholder="e.g. 87"></div>
+      <div><label for="pfShoots">Shoots / catches</label>
+        <select id="pfShoots"><option value="">-</option><option>Left</option><option>Right</option></select></div>
+    </div>
+    <label for="pfTag">Gamertag / PSN</label><input id="pfTag" maxlength="30" placeholder="Your online ID">
+    <label for="pfBuild">Build / play style</label><input id="pfBuild" maxlength="40" placeholder="e.g. Playmaker, Enforcer, Hybrid">
+    <label for="pfBio">Scouting report</label><textarea id="pfBio" maxlength="240" placeholder="Brag a little. 240 characters max."></textarea>
+    <div class="row" style="margin-top:18px">
+      <button class="btn red" id="pfSubmit">Submit to the site</button>
+      <button class="btn ghost" id="pfCancel">Cancel</button>
+    </div>
+    <p class="muted" style="font-size:12px;margin-top:12px">Submitting opens a pre-filled GitHub page. Click "Submit new issue" there (free GitHub account needed) and your profile goes live for everyone in about a minute. No GitHub? Use <a href="#" id="pfCopy" style="color:var(--gold)">copy my profile</a> and text it to Jake.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>400 HORSEPOWER · built for the squad</footer>
+
+<script>
+const CAPTAINS = ["Jake","Damiano"];
+const PLAYERS = ["Giuliano","Stefano","Marco","Daniel","Brayden","Moretti","Quinn","FA"];
+const KEY = "400hp-draft-v1";
+const REPO = "mazzer87/400-horsepower";
+const PKEY = "400hp-profiles-pending";
+let profiles = {};   // from profiles.json in the repo (shared)
+let pending = (()=>{ try{ return JSON.parse(localStorage.getItem(PKEY))||{}; }catch(e){ return {}; } })();
+const ROSTER = [...CAPTAINS, ...PLAYERS];
+const $ = s => document.querySelector(s);
+
+let state = load() || {first:null, picks:[], schedule:null, note:""};
+
+/* ---------- URL sharing: ?d=<iso>&n=<note> for schedule, ?t=<code> for results ---------- */
+(function readURL(){
+  const p = new URLSearchParams(location.search);
+  if(p.get("d")){ state.schedule = p.get("d"); state.note = p.get("n")||""; }
+  if(p.get("t")){
+    try{
+      const [f, order] = p.get("t").split("-");
+      const picks = order.split("").map(c => PLAYERS[parseInt(c,36)]).filter(Boolean);
+      if(picks.length === PLAYERS.length){ state.first = +f; state.picks = picks; setTimeout(()=>showTab("teams"),0); }
+    }catch(e){}
+  }
+  save();
+})();
+
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2200); }
+
+/* ---------- tabs ---------- */
+function showTab(id){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.id===id));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active", b.dataset.tab===id));
+  render();
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$("#goDraft").onclick=()=>showTab("draft");
+
+/* ---------- snake order ---------- */
+function snakeOrder(first){
+  const order=[]; const rounds = PLAYERS.length/2;
+  for(let r=0;r<rounds;r++){ const a = r%2===0 ? first : 1-first; order.push(a, 1-a); }
+  return order;
+}
+function teamsFromPicks(){
+  const order = snakeOrder(state.first); const t=[[],[]];
+  state.picks.forEach((p,i)=>t[order[i]].push({name:p, pick:i+1}));
+  return t;
+}
+
+/* ---------- draft ---------- */
+document.querySelectorAll("[data-first]").forEach(b=>b.onclick=()=>startDraft(+b.dataset.first));
+$("#flipBtn").onclick=()=>{
+  const c=$("#coin"); const winner = Math.random()<.5?0:1;
+  c.classList.remove("flip"); void c.offsetWidth; c.classList.add("flip"); c.textContent="...";
+  setTimeout(()=>{ c.textContent=CAPTAINS[winner]; toast(CAPTAINS[winner]+" won the flip and picks first"); setTimeout(()=>startDraft(winner),900); },1200);
+};
+function startDraft(first){ state.first=first; state.picks=[]; save(); render(); }
+function pick(name){
+  if(state.picks.includes(name) || state.picks.length>=PLAYERS.length) return;
+  const who = CAPTAINS[snakeOrder(state.first)[state.picks.length]];
+  state.picks.push(name); save(); toast(who+" takes "+name);
+  render();
+  if(state.picks.length===PLAYERS.length) setTimeout(()=>{ toast("Draft complete!"); showTab("teams"); },900);
+}
+$("#undoBtn").onclick=()=>{ if(state.picks.length){ state.picks.pop(); save(); render(); } };
+$("#resetBtn").onclick=()=>{ if(confirmReset()){ state.first=null; state.picks=[]; save(); render(); } };
+function confirmReset(){ return state.picks.length===0 || window.confirm("Wipe all picks and start over?"); }
+
+function teamCard(i, list, live){
+  const order = state.first===null ? [] : snakeOrder(state.first);
+  const onclock = live && state.picks.length<PLAYERS.length && order[state.picks.length]===i;
+  const slots = PLAYERS.length/2;
+  let html = `<div class="label">Team ${i+1}${onclock?" · ON THE CLOCK":""}</div><h3>Team ${CAPTAINS[i]}</h3>
+    <div class="slot capt">${CAPTAINS[i]} <small>Captain</small></div>`;
+  for(let s=0;s<slots;s++){
+    const p=list[s];
+    html += p ? `<div class="slot filled"><span>${p.name}${prof(p.name).pos?`<span class="ptag">${prof(p.name).pos}</span>`:""}</span> <small>Pick #${p.pick}</small></div>` : `<div class="slot">Open slot</div>`;
+  }
+  return {html, onclock};
+}
+
+/* ---------- render ---------- */
+function render(){
+  // home pool
+  $("#homePool").innerHTML = PLAYERS.map(p=>`<div>${p}${prof(p).pos?` <span class="muted">· ${prof(p).pos}</span>`:""}</div>`).join("");
+  renderProfiles();
+
+  // draft tab
+  const started = state.first!==null;
+  $("#setupView").hidden = started; $("#liveView").hidden = !started;
+  if(started){
+    const t = teamsFromPicks(); const order = snakeOrder(state.first); const n = state.picks.length;
+    [0,1].forEach(i=>{ const c=teamCard(i,t[i],true); const el=$("#team"+i); el.innerHTML=c.html; el.classList.toggle("onclock",c.onclock); });
+    $("#clock").innerHTML = n<PLAYERS.length
+      ? `Pick ${n+1} of ${PLAYERS.length}<b style="color:${order[n]===0?'var(--red2)':'var(--blue2)'}">${CAPTAINS[order[n]]}</b>is on the clock`
+      : `Draft complete<b>Teams are set</b><a href="#" onclick="showTab('teams');return false" style="color:var(--gold)">View the teams</a>`;
+    $("#order").innerHTML = order.map((o,i)=>`<span class="${o===0?'r':'b'} ${i<n?'done':''} ${i===n?'now':''}" title="Pick ${i+1}: ${CAPTAINS[o]}">${CAPTAINS[o][0]}${i+1}</span>`).join("");
+    $("#pool").innerHTML = PLAYERS.map(p=>`<button class="player" ${state.picks.includes(p)?"disabled":""} data-p="${p}">${p}${prof(p).pos?`<small>${posLabel(p)}</small>`:""}</button>`).join("");
+    document.querySelectorAll(".player").forEach(b=>b.onclick=()=>pick(b.dataset.p));
+    $("#undoBtn").disabled = n===0;
+  }
+
+  // teams tab
+  const done = started && state.picks.length===PLAYERS.length;
+  if(done){
+    const t = teamsFromPicks();
+    const a=teamCard(0,t[0],false), b=teamCard(1,t[1],false);
+    $("#teamsView").innerHTML = `
+      <div class="final">
+        <div class="team t1">${a.html}</div>
+        <div class="vs center">VS</div>
+        <div class="team t2">${b.html}</div>
+      </div>
+      <div class="row" style="justify-content:center;margin-top:20px">
+        <button class="btn" id="shareTeams">Copy teams link</button>
+        <button class="btn ghost" id="copyTeamsText">Copy as text</button>
+      </div>`;
+    $("#shareTeams").onclick=()=>{
+      const code = state.first+"-"+state.picks.map(p=>PLAYERS.indexOf(p).toString(36)).join("");
+      const url = location.origin+location.pathname+"?t="+code+(state.schedule?"&d="+encodeURIComponent(state.schedule):"");
+      copy(url,"Teams link copied. Paste it in the chat");
+    };
+    $("#copyTeamsText").onclick=()=>{
+      const txt = `400 HORSEPOWER TEAMS\n\nTeam 1 (C) ${CAPTAINS[0]}: ${t[0].map(x=>x.name).join(", ")}\nTeam 2 (C) ${CAPTAINS[1]}: ${t[1].map(x=>x.name).join(", ")}`;
+      copy(txt,"Teams copied");
+    };
+  } else {
+    $("#teamsView").innerHTML = `<div class="card empty"><h2>No teams yet</h2>
+      <p class="muted">${started?`Draft in progress: ${state.picks.length} of ${PLAYERS.length} picks made.`:"The draft hasn't started."} Team 1 and Team 2 will show up here when it's done.</p>
+      <button class="btn red" style="margin-top:16px" onclick="showTab('draft')">Go to Draft Room</button></div>`;
+  }
+  renderSchedule();
+}
+
+/* ---------- schedule ---------- */
+function fmtDate(d){ return d.toLocaleString(undefined,{weekday:"long",month:"long",day:"numeric",hour:"numeric",minute:"2-digit"}); }
+function renderSchedule(){
+  const pill=$("#statusPill");
+  if(!state.schedule){ pill.textContent="No draft scheduled"; pill.className="pill"; $("#countdown").hidden=true;
+    $("#schedText").textContent="Nothing on the calendar yet. Hit the button below to set a date."; return; }
+  const d=new Date(state.schedule);
+  $("#schedText").innerHTML = `<b style="color:#fff">${fmtDate(d)}</b>${state.note?`<br>${escapeHTML(state.note)}`:""}`;
+  tick();
+}
+function tick(){
+  if(!state.schedule) return;
+  const diff = new Date(state.schedule) - Date.now(); const pill=$("#statusPill");
+  if(diff<=0){ $("#countdown").hidden=true;
+    const done = state.first!==null && state.picks.length===PLAYERS.length;
+    pill.textContent = done ? "Draft complete" : "Draft is live"; pill.className = done ? "pill" : "pill live"; return; }
+  $("#countdown").hidden=false; pill.textContent="Draft scheduled"; pill.className="pill";
+  const s=Math.floor(diff/1000);
+  $("#cdD").textContent=Math.floor(s/86400); $("#cdH").textContent=Math.floor(s%86400/3600);
+  $("#cdM").textContent=Math.floor(s%3600/60); $("#cdS").textContent=s%60;
+}
+setInterval(tick,1000);
+
+function escapeHTML(s){ return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function shareURL(){ return location.origin+location.pathname+"?d="+encodeURIComponent(state.schedule)+(state.note?"&n="+encodeURIComponent(state.note):""); }
+function shareMsg(){
+  return `400 HORSEPOWER DRAFT 🏒\n${fmtDate(new Date(state.schedule))}\nCaptains: Jake vs Damiano (snake draft)${state.note?"\n"+state.note:""}\n\nCountdown and draft room: ${shareURL()}`;
+}
+$("#openSchedule").onclick=()=>{
+  $("#schedModal").classList.add("open");
+  if(state.schedule){
+    const d=new Date(state.schedule); const off=d.getTimezoneOffset()*60000;
+    $("#schedWhen").value=new Date(d-off).toISOString().slice(0,16); $("#schedNote").value=state.note||"";
+    $("#shareText").value=shareMsg(); $("#shareBox").hidden=false;
+  } else $("#shareBox").hidden=true;
+};
+$("#closeSched").onclick=()=>$("#schedModal").classList.remove("open");
+$("#schedModal").onclick=e=>{ if(e.target.id==="schedModal") $("#schedModal").classList.remove("open"); };
+$("#saveSched").onclick=()=>{
+  const v=$("#schedWhen").value; if(!v){ toast("Pick a date and time first"); return; }
+  state.schedule=new Date(v).toISOString(); state.note=$("#schedNote").value.trim(); save();
+  history.replaceState(null,"",shareURL());
+  $("#shareText").value=shareMsg(); $("#shareBox").hidden=false; render(); toast("Draft scheduled");
+};
+$("#copyShare").onclick=()=>copy($("#shareText").value,"Message copied. Drop it in the group chat");
+$("#clearSched").onclick=()=>{ state.schedule=null; state.note=""; save(); history.replaceState(null,"",location.pathname); $("#shareBox").hidden=true; $("#schedWhen").value=""; $("#schedNote").value=""; render(); toast("Schedule cleared"); };
+$("#icsBtn").onclick=()=>{
+  const d=new Date(state.schedule), e=new Date(d.getTime()+60*60000);
+  const f=x=>x.toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//400HP//Draft//EN","BEGIN:VEVENT","UID:"+Date.now()+"@400hp",
+    "DTSTAMP:"+f(new Date()),"DTSTART:"+f(d),"DTEND:"+f(e),"SUMMARY:400 HORSEPOWER Draft (NHL 27)",
+    "DESCRIPTION:"+(state.note?state.note.replace(/[,;]/g,"\\$&")+"\\n":"")+shareURL(),"URL:"+shareURL(),"END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"})); a.download="400hp-draft.ics"; a.click();
+};
+function copy(text,msg){
+  (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast(msg)).catch(()=>{
+    const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast(msg); }catch(e){ toast("Copy failed. Select and copy manually"); } ta.remove();
+  });
+}
+
+/* ---------- profiles ---------- */
+function prof(n){ return pending[n] || profiles[n] || {}; }
+function posLabel(n){ const p=prof(n); return [p.pos,p.alt].filter(Boolean).join(" / "); }
+function esc(v){ return escapeHTML(String(v??"")); }
+function renderProfiles(){
+  $("#pgrid").innerHTML = ROSTER.map(n=>{
+    const p=prof(n), cap=CAPTAINS.includes(n), isPending=!!pending[n];
+    return `<div class="pcard ${cap?"cap":""}">
+      ${p.num!==undefined&&p.num!==""?`<div class="pnum">#${esc(p.num)}</div>`:""}
+      <div class="pname">${esc(n)}${cap?' <span style="color:var(--gold);font-size:20px">(C)</span>':""}</div>
+      <div>${p.pos?`<span class="ppos ${p.pos==="G"?"g":""}">${esc(p.pos)}</span>`:`<span class="ppos none">No position yet</span>`}${p.alt?`<span class="ppos none">Alt ${esc(p.alt)}</span>`:""}${isPending?'<span class="pending">Waiting to go live</span>':""}</div>
+      <div class="pmeta">
+        ${p.tag?`Gamertag: <b>${esc(p.tag)}</b><br>`:""}
+        ${p.shoots?`Shoots: <b>${esc(p.shoots)}</b><br>`:""}
+        ${p.build?`Style: <b>${esc(p.build)}</b>`:""}
+      </div>
+      <div class="pbio">${p.bio?esc(p.bio):'<span class="muted">No scouting report yet.</span>'}</div>
+      <button class="btn ghost" data-edit="${esc(n)}">Edit</button>
+    </div>`;
+  }).join("");
+  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openProfile(b.dataset.edit));
+}
+$("#pfName").innerHTML = ROSTER.map(n=>`<option>${n}</option>`).join("");
+$("#pfName").onchange=()=>fillForm($("#pfName").value);
+function fillForm(n){
+  const p=prof(n);
+  $("#pfPos").value=p.pos||""; $("#pfAlt").value=p.alt||""; $("#pfNum").value=p.num??"";
+  $("#pfShoots").value=p.shoots||""; $("#pfTag").value=p.tag||""; $("#pfBuild").value=p.build||""; $("#pfBio").value=p.bio||"";
+}
+function openProfile(n){
+  const me = n || localStorage.getItem("400hp-me") || ROSTER[0];
+  $("#pfName").value=me; fillForm(me); $("#profModal").classList.add("open");
+}
+$("#editMine").onclick=()=>openProfile();
+$("#pfCancel").onclick=()=>$("#profModal").classList.remove("open");
+$("#profModal").onclick=e=>{ if(e.target.id==="profModal") $("#profModal").classList.remove("open"); };
+function readForm(){
+  const num=$("#pfNum").value.trim();
+  return { pos:$("#pfPos").value, alt:$("#pfAlt").value, num: num===""?"":Math.max(0,Math.min(99,parseInt(num,10)||0)),
+    shoots:$("#pfShoots").value, tag:$("#pfTag").value.trim(), build:$("#pfBuild").value.trim(), bio:$("#pfBio").value.trim() };
+}
+$("#pfSubmit").onclick=()=>{
+  const name=$("#pfName").value, data=readForm();
+  if(!data.pos){ toast("Pick your main position first"); return; }
+  localStorage.setItem("400hp-me",name);
+  pending[name]={...data, at:Date.now()}; try{ localStorage.setItem(PKEY,JSON.stringify(pending)); }catch(e){}
+  const body = "Fill in nothing here, just click **Submit new issue** below.\n\n```json\n"+JSON.stringify({name, ...data},null,2)+"\n```";
+  const url = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent("Profile: "+name)}&body=${encodeURIComponent(body)}`;
+  window.open(url,"_blank");
+  $("#profModal").classList.remove("open"); render(); toast("Almost done. Click Submit on the GitHub page");
+};
+$("#pfCopy").onclick=e=>{ e.preventDefault(); const name=$("#pfName").value;
+  copy(JSON.stringify({name,...readForm()}),"Profile copied. Text it to Jake"); };
+
+async function loadProfiles(){
+  try{
+    const r = await fetch("profiles.json?ts="+Date.now(),{cache:"no-store"});
+    if(r.ok) profiles = await r.json();
+  }catch(e){}
+  // drop pending edits once the live version matches or is newer
+  for(const n of Object.keys(pending)){
+    const live=profiles[n];
+    if(live && (live.updated||0) >= (pending[n].at||0) - 5*60000 && live.pos===pending[n].pos && live.bio===pending[n].bio) delete pending[n];
+  }
+  try{ localStorage.setItem(PKEY,JSON.stringify(pending)); }catch(e){}
+  render();
+}
+loadProfiles();
+
+render();
+</script>
+</body>
+</html>
