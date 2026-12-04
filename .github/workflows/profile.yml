@@ -1,0 +1,50 @@
+name: Update player profile
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: profiles
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: startsWith(github.event.issue.title, 'Profile:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply profile from issue
+        id: apply
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: node scripts/apply-profile.js
+
+      - name: Commit
+        if: steps.apply.outputs.ok == 'true'
+        run: |
+          git config user.name "400hp-bot"
+          git config user.email "400hp-bot@users.noreply.github.com"
+          git add profiles.json
+          git diff --cached --quiet || git commit -m "Profile update: ${{ steps.apply.outputs.name }}"
+          git push
+
+      - name: Close issue
+        uses: actions/github-script@v7
+        env:
+          OK: ${{ steps.apply.outputs.ok }}
+          NAME: ${{ steps.apply.outputs.name }}
+          ERR: ${{ steps.apply.outputs.error }}
+        with:
+          script: |
+            const ok = process.env.OK === 'true';
+            const msg = ok
+              ? `Profile for **${process.env.NAME}** is live. Refresh the site in a minute or two.`
+              : `Couldn't read this profile: ${process.env.ERR || 'unknown error'}. Try submitting again from the site.`;
+            await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body: msg });
+            await github.rest.issues.update({ ...context.repo, issue_number: context.issue.number, state: 'closed' });
