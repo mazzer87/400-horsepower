@@ -110,6 +110,13 @@
   .pmeta b{color:var(--text);font-weight:600}
   .pbio{font-size:14px;margin-top:10px;color:#c7d6e6;flex:1}
   .pcard .btn{margin-top:14px;font-size:17px;padding:8px 14px}
+  .phead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .pavatar{width:64px;height:64px;flex:none;border-radius:50%;object-fit:cover;border:2px solid var(--line);background:#0a1626;display:grid;place-items:center;font-family:"Bebas Neue";font-size:30px;color:var(--muted)}
+  .pcard.cap .pavatar{border-color:var(--gold)}
+  .mini{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px;border:1px solid var(--line)}
+  .photoRow{display:flex;align-items:center;gap:12px}
+  .photoRow .pavatar{width:56px;height:56px;font-size:24px}
+  .photoRow input[type=file]{flex:1;font-size:13px}
   .pending{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--gold);text-transform:uppercase;margin-left:6px}
   select{width:100%;background:#0a1626;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -237,6 +244,8 @@
     <h2>My Profile</h2>
     <label for="pfName">Who are you?</label>
     <select id="pfName"></select>
+    <label for="pfPhoto">Profile picture</label>
+    <div class="photoRow"><div class="pavatar" id="pfPreview">?</div><input type="file" id="pfPhoto" accept="image/*"><button class="btn ghost" id="pfPhotoClear" type="button" style="font-size:15px;padding:6px 10px">Remove</button></div>
     <div class="two">
       <div><label for="pfPos">Main position</label>
         <select id="pfPos"><option value="">Pick one</option><option>C</option><option>LW</option><option>RW</option><option>LD</option><option>RD</option><option>G</option></select></div>
@@ -362,7 +371,7 @@ function render(){
       ? `Pick ${n+1} of ${PLAYERS.length}<b style="color:${order[n]===0?'var(--red2)':'var(--blue2)'}">${CAPTAINS[order[n]]}</b>is on the clock`
       : `Draft complete<b>Teams are set</b><a href="#" onclick="showTab('teams');return false" style="color:var(--gold)">View the teams</a>`;
     $("#order").innerHTML = order.map((o,i)=>`<span class="${o===0?'r':'b'} ${i<n?'done':''} ${i===n?'now':''}" title="Pick ${i+1}: ${CAPTAINS[o]}">${CAPTAINS[o][0]}${i+1}</span>`).join("");
-    $("#pool").innerHTML = PLAYERS.map(p=>`<button class="player" ${state.picks.includes(p)?"disabled":""} data-p="${p}">${p}${prof(p).pos?`<small>${posLabel(p)}</small>`:""}</button>`).join("");
+    $("#pool").innerHTML = PLAYERS.map(p=>`<button class="player" ${state.picks.includes(p)?"disabled":""} data-p="${p}">${okPhoto(prof(p).photo)?avatar(p,"mini"):""}${p}${prof(p).pos?`<small>${posLabel(p)}</small>`:""}</button>`).join("");
     document.querySelectorAll(".player").forEach(b=>b.onclick=()=>pick(b.dataset.p));
     $("#undoBtn").disabled = n===0;
   }
@@ -464,12 +473,20 @@ function copy(text,msg){
 function prof(n){ return pending[n] || profiles[n] || {}; }
 function posLabel(n){ const p=prof(n); return [p.pos,p.alt].filter(Boolean).join(" / "); }
 function esc(v){ return escapeHTML(String(v??"")); }
+function okPhoto(u){ return typeof u==="string" && (/^data:image\/(jpeg|png|webp);base64,/.test(u) || /^https:\/\/(github\.com\/user-attachments\/|user-images\.githubusercontent\.com\/|private-user-images\.githubusercontent\.com\/)/.test(u)); }
+function avatar(n,cls){ const u=prof(n).photo; return okPhoto(u) ? `<img class="${cls}" src="${esc(u)}" alt="${esc(n)}">` : (cls==="mini" ? "" : `<div class="${cls}">${esc(n[0])}</div>`); }
+let formPhoto = "";
+function showPreview(){ const el=$("#pfPreview"); el.innerHTML = okPhoto(formPhoto) ? `<img src="${esc(formPhoto)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : "?"; }
+// shrink to a small square JPEG so it fits inside the GitHub link
+function shrinkPhoto(file){ return new Promise((res,rej)=>{ const img=new Image(); img.onload=()=>{ const side=Math.min(img.width,img.height), sx=(img.width-side)/2, sy=(img.height-side)/2; const cv=document.createElement("canvas"); for(const s of [160,128,112,96,80,64]){ for(const q of [.8,.7,.6,.5,.4]){ cv.width=cv.height=s; const cx=cv.getContext("2d"); cx.drawImage(img,sx,sy,side,side,0,0,s,s); const out=cv.toDataURL("image/jpeg",q); if(out.length<=5000){ URL.revokeObjectURL(img.src); return res(out); } } } rej(); }; img.onerror=rej; img.src=URL.createObjectURL(file); }); }
+$("#pfPhoto").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ formPhoto=await shrinkPhoto(f); showPreview(); }catch(err){ toast("Couldn't read that image. Try a JPG or PNG"); } };
+$("#pfPhotoClear").onclick=()=>{ formPhoto=""; $("#pfPhoto").value=""; showPreview(); };
 function renderProfiles(){
   $("#pgrid").innerHTML = ROSTER.map(n=>{
     const p=prof(n), cap=CAPTAINS.includes(n), isPending=!!pending[n];
     return `<div class="pcard ${cap?"cap":""}">
       ${p.num!==undefined&&p.num!==""?`<div class="pnum">#${esc(p.num)}</div>`:""}
-      <div class="pname">${esc(n)}${cap?' <span style="color:var(--gold);font-size:20px">(C)</span>':""}</div>
+      <div class="phead">${avatar(n,"pavatar")}<div class="pname">${esc(n)}${cap?' <span style="color:var(--gold);font-size:20px">(C)</span>':""}</div></div>
       <div>${p.pos?`<span class="ppos ${p.pos==="G"?"g":""}">${esc(p.pos)}</span>`:`<span class="ppos none">No position yet</span>`}${p.alt?`<span class="ppos none">Alt ${esc(p.alt)}</span>`:""}${isPending?'<span class="pending">Waiting to go live</span>':""}</div>
       <div class="pmeta">
         ${p.tag?`Gamertag: <b>${esc(p.tag)}</b><br>`:""}
@@ -488,6 +505,7 @@ function fillForm(n){
   const p=prof(n);
   $("#pfPos").value=p.pos||""; $("#pfAlt").value=p.alt||""; $("#pfNum").value=p.num??"";
   $("#pfShoots").value=p.shoots||""; $("#pfTag").value=p.tag||""; $("#pfBuild").value=p.build||""; $("#pfBio").value=p.bio||"";
+  formPhoto = okPhoto(p.photo) ? p.photo : ""; $("#pfPhoto").value=""; showPreview();
 }
 function openProfile(n){
   const me = n || localStorage.getItem("400hp-me") || ROSTER[0];
@@ -499,20 +517,20 @@ $("#profModal").onclick=e=>{ if(e.target.id==="profModal") $("#profModal").class
 function readForm(){
   const num=$("#pfNum").value.trim();
   return { pos:$("#pfPos").value, alt:$("#pfAlt").value, num: num===""?"":Math.max(0,Math.min(99,parseInt(num,10)||0)),
-    shoots:$("#pfShoots").value, tag:$("#pfTag").value.trim(), build:$("#pfBuild").value.trim(), bio:$("#pfBio").value.trim() };
+    shoots:$("#pfShoots").value, tag:$("#pfTag").value.trim(), build:$("#pfBuild").value.trim(), bio:$("#pfBio").value.trim(), photo:formPhoto };
 }
 $("#pfSubmit").onclick=()=>{
   const name=$("#pfName").value, data=readForm();
   if(!data.pos){ toast("Pick your main position first"); return; }
   localStorage.setItem("400hp-me",name);
   pending[name]={...data, at:Date.now()}; try{ localStorage.setItem(PKEY,JSON.stringify(pending)); }catch(e){}
-  const body = "Fill in nothing here, just click **Submit new issue** below.\n\n```json\n"+JSON.stringify({name, ...data},null,2)+"\n```";
+  const body = "Just click **Submit new issue** below. Want a sharper profile picture? Drag a photo into this box first.\n\n```json\n"+JSON.stringify({name, ...data},null,2)+"\n```";
   const url = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent("Profile: "+name)}&body=${encodeURIComponent(body)}`;
   window.open(url,"_blank");
   $("#profModal").classList.remove("open"); render(); toast("Almost done. Click Submit on the GitHub page");
 };
 $("#pfCopy").onclick=e=>{ e.preventDefault(); const name=$("#pfName").value;
-  copy(JSON.stringify({name,...readForm()}),"Profile copied. Text it to Jake"); };
+  const d=readForm(); delete d.photo; copy(JSON.stringify({name,...d}),"Profile copied. Text it to Jake (send your pic separately)"); };
 
 async function loadProfiles(){
   try{
