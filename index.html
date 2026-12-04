@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>400 HORSEPOWER | NHL 27 Custom 5v5</title>
+<title>400 HORSEPOWER | EASHL27 Custom 5v5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -128,7 +128,7 @@
 <body>
 <header>
   <div class="logo">400 <span>HORSEPOWER</span></div>
-  <div class="sub">NHL 27 · Custom 5v5 League</div>
+  <div class="sub">EASHL27 · Custom 5v5 League</div>
   <nav>
     <button data-tab="home" class="active">Home</button>
     <button data-tab="draft">Draft</button>
@@ -458,7 +458,7 @@ $("#icsBtn").onclick=()=>{
   const d=new Date(state.schedule), e=new Date(d.getTime()+60*60000);
   const f=x=>x.toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
   const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//400HP//Draft//EN","BEGIN:VEVENT","UID:"+Date.now()+"@400hp",
-    "DTSTAMP:"+f(new Date()),"DTSTART:"+f(d),"DTEND:"+f(e),"SUMMARY:400 HORSEPOWER Draft (NHL 27)",
+    "DTSTAMP:"+f(new Date()),"DTSTART:"+f(d),"DTEND:"+f(e),"SUMMARY:400 HORSEPOWER Draft (EASHL27)",
     "DESCRIPTION:"+(state.note?state.note.replace(/[,;]/g,"\\$&")+"\\n":"")+shareURL(),"URL:"+shareURL(),"END:VEVENT","END:VCALENDAR"].join("\r\n");
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"})); a.download="400hp-draft.ics"; a.click();
 };
