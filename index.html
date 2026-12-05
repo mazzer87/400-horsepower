@@ -262,10 +262,10 @@
     <label for="pfBuild">Build / play style</label><input id="pfBuild" maxlength="40" placeholder="e.g. Playmaker, Enforcer, Hybrid">
     <label for="pfBio">Scouting report</label><textarea id="pfBio" maxlength="240" placeholder="Brag a little. 240 characters max."></textarea>
     <div class="row" style="margin-top:18px">
-      <button class="btn red" id="pfSubmit">Submit to the site</button>
+      <button class="btn red" id="pfSubmit">Save my profile</button>
       <button class="btn ghost" id="pfCancel">Cancel</button>
     </div>
-    <p class="muted" style="font-size:12px;margin-top:12px">Submitting opens a pre-filled GitHub page. Click "Submit new issue" there (free GitHub account needed) and your profile goes live for everyone in about a minute. No GitHub? Use <a href="#" id="pfCopy" style="color:var(--gold)">copy my profile</a> and text it to Jake.</p>
+    <p class="muted" style="font-size:12px;margin-top:12px">Your profile saves right away and everyone sees it. No account needed.</p>
   </div>
 </div>
 
@@ -276,10 +276,9 @@
 const CAPTAINS = ["Jake","Damiano"];
 const PLAYERS = ["Giuliano","Stefano","Marco","Daniel","Brayden","Moretti","Quinn","FA"];
 const KEY = "400hp-draft-v1";
-const REPO = "mazzer87/400-horsepower";
-const PKEY = "400hp-profiles-pending";
-let profiles = {};   // from profiles.json in the repo (shared)
-let pending = (()=>{ try{ return JSON.parse(localStorage.getItem(PKEY))||{}; }catch(e){ return {}; } })();
+const DB = "https://horsepower-b6ab7-default-rtdb.firebaseio.com";
+let profiles = {};   // shared, from the Firebase database
+let pending = {};
 const ROSTER = [...CAPTAINS, ...PLAYERS];
 const $ = s => document.querySelector(s);
 
@@ -478,8 +477,8 @@ function okPhoto(u){ return typeof u==="string" && (/^data:image\/(jpeg|png|webp
 function avatar(n,cls){ const u=prof(n).photo; return okPhoto(u) ? `<img class="${cls}" src="${esc(u)}" alt="${esc(n)}">` : (cls==="mini" ? "" : `<div class="${cls}">${esc(n[0])}</div>`); }
 let formPhoto = "";
 function showPreview(){ const el=$("#pfPreview"); el.innerHTML = okPhoto(formPhoto) ? `<img src="${esc(formPhoto)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : "?"; }
-// shrink to a small square JPEG so it fits inside the GitHub link
-function shrinkPhoto(file){ return new Promise((res,rej)=>{ const img=new Image(); img.onload=()=>{ const side=Math.min(img.width,img.height), sx=(img.width-side)/2, sy=(img.height-side)/2; const cv=document.createElement("canvas"); for(const s of [160,128,112,96,80,64]){ for(const q of [.8,.7,.6,.5,.4]){ cv.width=cv.height=s; const cx=cv.getContext("2d"); cx.drawImage(img,sx,sy,side,side,0,0,s,s); const out=cv.toDataURL("image/jpeg",q); if(out.length<=5000){ URL.revokeObjectURL(img.src); return res(out); } } } rej(); }; img.onerror=rej; img.src=URL.createObjectURL(file); }); }
+// crop to a square and shrink so it saves fast
+function shrinkPhoto(file){ return new Promise((res,rej)=>{ const img=new Image(); img.onload=()=>{ const side=Math.min(img.width,img.height), sx=(img.width-side)/2, sy=(img.height-side)/2; const cv=document.createElement("canvas"); for(const s of [320,256,200,160,128,96]){ for(const q of [.8,.7,.6,.5,.4]){ cv.width=cv.height=s; const cx=cv.getContext("2d"); cx.drawImage(img,sx,sy,side,side,0,0,s,s); const out=cv.toDataURL("image/jpeg",q); if(out.length<=60000){ URL.revokeObjectURL(img.src); return res(out); } } } rej(); }; img.onerror=rej; img.src=URL.createObjectURL(file); }); }
 $("#pfPhoto").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ formPhoto=await shrinkPhoto(f); showPreview(); }catch(err){ toast("Couldn't read that image. Try a JPG or PNG"); } };
 $("#pfPhotoClear").onclick=()=>{ formPhoto=""; $("#pfPhoto").value=""; showPreview(); };
 function renderProfiles(){
@@ -520,33 +519,29 @@ function readForm(){
   return { pos:$("#pfPos").value, alt:$("#pfAlt").value, num: num===""?"":Math.max(0,Math.min(99,parseInt(num,10)||0)),
     shoots:$("#pfShoots").value, tag:$("#pfTag").value.trim(), build:$("#pfBuild").value.trim(), bio:$("#pfBio").value.trim(), photo:formPhoto };
 }
-$("#pfSubmit").onclick=()=>{
+$("#pfSubmit").onclick=async()=>{
   const name=$("#pfName").value, data=readForm();
   if(!data.pos){ toast("Pick your main position first"); return; }
-  localStorage.setItem("400hp-me",name);
-  pending[name]={...data, at:Date.now()}; try{ localStorage.setItem(PKEY,JSON.stringify(pending)); }catch(e){}
-  const body = "Just click **Submit new issue** below. Want a sharper profile picture? Drag a photo into this box first.\n\n```json\n"+JSON.stringify({name, ...data},null,2)+"\n```";
-  const url = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent("Profile: "+name)}&body=${encodeURIComponent(body)}`;
-  window.open(url,"_blank");
-  $("#profModal").classList.remove("open"); render(); toast("Almost done. Click Submit on the GitHub page");
+  const btn=$("#pfSubmit"); btn.disabled=true; btn.textContent="Saving...";
+  try{
+    const rec={...data, updated:Date.now()};
+    const r=await fetch(`${DB}/profiles/${encodeURIComponent(name)}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec)});
+    if(!r.ok) throw new Error(r.status);
+    try{ localStorage.setItem("400hp-me",name); }catch(e){}
+    profiles[name]=rec; $("#profModal").classList.remove("open"); render(); toast("Saved! Everyone can see your profile now");
+  }catch(e){ toast("Couldn't save. Check your connection and try again"); }
+  btn.disabled=false; btn.textContent="Save my profile";
 };
-$("#pfCopy").onclick=e=>{ e.preventDefault(); const name=$("#pfName").value;
-  const d=readForm(); delete d.photo; copy(JSON.stringify({name,...d}),"Profile copied. Text it to Jake (send your pic separately)"); };
-
 async function loadProfiles(){
   try{
-    const r = await fetch("profiles.json?ts="+Date.now(),{cache:"no-store"});
-    if(r.ok) profiles = await r.json();
+    const r = await fetch(`${DB}/profiles.json`,{cache:"no-store"});
+    if(r.ok) profiles = (await r.json()) || {};
   }catch(e){}
-  // drop pending edits once the live version matches or is newer
-  for(const n of Object.keys(pending)){
-    const live=profiles[n];
-    if(live && (live.updated||0) >= (pending[n].at||0) - 5*60000 && live.pos===pending[n].pos && live.bio===pending[n].bio) delete pending[n];
-  }
-  try{ localStorage.setItem(PKEY,JSON.stringify(pending)); }catch(e){}
   render();
 }
 loadProfiles();
+// live updates: refresh whenever anyone saves
+try{ const es=new EventSource(`${DB}/profiles.json`); ["put","patch"].forEach(t=>es.addEventListener(t,()=>loadProfiles())); }catch(e){}
 
 render();
 </script>
